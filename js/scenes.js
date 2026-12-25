@@ -171,7 +171,7 @@ function childShout() {
 }
 
 const SCENES = {
-  /* 每個畫面：[內容, 視線焦點 x, 焦點 y]，手機直式時會先看向焦點 */
+  /* 橫式畫面：[內容, 視線焦點 x, 焦點 y]，裁切時以焦點為中心 */
   bedroom: () => [bedroom(), 1060, 470],
   bedroomShut: () => [bedroom({ leak: true }), 1060, 520],
   bedroomSealed: () => [bedroom({ seal: true }), 500, 430],
@@ -198,8 +198,74 @@ const SCENES = {
   window: () => [windowEnd(), 1000, 440],
   outside: () => [outside(), 900, 500]
 };
-const drawScene = name => {
+
+/* 直式畫面：手機，以及橫放平板左側的場景。
+ * 每個畫面：[內容, 看現場時的範圍, 選做法時的範圍]，範圍是 [左, 上, 右, 下]，會完整放進可見區域。
+ * 範圍外的牆和地板也要畫，因為螢幕比例不同時會露出來。 */
+const backdrop = (top, bottom, y) => `<rect x="-1500" y="-2500" width="4600" height="${2500 + y}" fill="${top}"/><rect x="-1500" y="${y}" width="4600" height="2500" fill="${bottom}"/>`;
+const column = (x, w, fill, y = -2500, h = 5500) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+
+/* 從橫式畫面取出單一物件，直式版共用同一份圖 */
+const pick = (body, spot) => {
+  const box = document.createElement('div');
+  box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  return box.querySelector(`[data-spot="${spot}"]`).outerHTML;
+};
+
+function bedroomTall(o = {}) {
+  return `${backdrop('#51609c', '#8a6a52', 985)}<rect x="-1500" y="971" width="4600" height="18" fill="#3e4a80"/>
+<g transform="translate(450 235) scale(1.25)"><ellipse rx="66" ry="24" fill="#f4f6fb"/><ellipse cy="10" rx="40" ry="14" fill="#cfd6ea"/><circle class="alarm" cy="14" r="10" fill="#ff4b3a"/><path class="alarm" d="M-92-6q-16 22 0 44M92-6q16 22 0 44" stroke="#ff8a75" stroke-width="8" fill="none" stroke-linecap="round"/></g>
+<g data-spot="window"><rect x="36" y="410" width="250" height="300" rx="8" fill="#e8ecf7"/>${city(54, 428, 214, 264, 'c3')}<path d="M161 428v264M54 560h214" stroke="#e8ecf7" stroke-width="11"/><path d="M14 392h294v22H14z" fill="#d9b13b"/><path d="M20 414h50q-4 180-30 330H20zM302 414h-50q4 180 30 330h20z" fill="#e8c65a"/></g>
+<g data-spot="door">${door(345, 440, 272, 532)}${o.seal ? '<g transform="translate(-663 190) scale(1.133)"><path d="M872 694q10-44 60-34q40-22 76 2q46-24 80 4q56-14 62 28q-140 20-278 0z" fill="#e2694f"/><path d="M900 676q60-14 110 4M1040 672q40-8 74 8" stroke="#b94c36" stroke-width="6" fill="none"/></g>' : ''}</g>
+${o.leak ? smoke('thin', 335, 880, 290, 90, 10) : ''}
+<g data-spot="bath"><rect x="672" y="490" width="196" height="482" fill="#aab6d8"/><rect x="688" y="506" width="164" height="466" fill="#dfe8f5"/><path d="M706 860h128M706 884h128" stroke="#aab6d8" stroke-width="8"/><circle cx="836" cy="740" r="10" fill="#8593bd"/><rect x="694" y="556" width="152" height="66" rx="10" fill="#3f7fc0"/>${sign(770, 604, 44, '廁所')}</g>
+${o.fire ? `<path d="M40 760q-20 120 20 200t50 50" stroke="#f4f6fb" stroke-width="9" fill="none"/><rect x="76" y="1000" width="170" height="36" rx="10" fill="#f4f6fb"/><circle cx="110" cy="1018" r="6" fill="#51609c"/><circle cx="212" cy="1018" r="6" fill="#51609c"/>${flame(162, 1012, 1.15)}${smoke('thin', 20, 330, 330, 430, 12)}${smoke('thick', 0, 200, 420, 80, 7)}` : `<g transform="translate(-1055 288)">${pick(bedroom(), 'bag')}</g>`}
+<path d="M-1500 3000V1130Q-700 1070 0 1120Q160 1060 330 1100Q520 1050 700 1110Q1400 1070 3100 1130V3000Z" fill="#3f8f86"/>`;
+}
+
+function corridorTall() {
+  const side = corridor();
+  return `${backdrop('#efe3ca', '#b9a586', 960)}<rect x="-1500" y="944" width="4600" height="18" fill="#d8c39a"/>
+<g data-spot="lift"><rect x="40" y="470" width="290" height="490" fill="#8e98ab"/><rect x="66" y="496" width="238" height="464" fill="#c5ccd9"/><path d="M185 496v464" stroke="#8e98ab" stroke-width="8"/><rect x="345" y="690" width="34" height="80" rx="8" fill="#5c667a"/><circle cx="362" cy="714" r="8" fill="#ffd97a"/><circle cx="362" cy="746" r="8" fill="#ffd97a"/><rect x="85" y="376" width="200" height="74" rx="10" fill="#5c667a"/>${sign(185, 430, 54, '電梯')}</g>
+<g transform="translate(-320 180) scale(1.2 1.3)">${pick(side, 'up')}${pick(side, 'down')}</g><rect x="500" y="376" width="280" height="74" rx="10" fill="#0b8f58"/>${sign(640, 430, 54, '安全梯')}`;
+}
+
+const touchTall = hot => column(-1500, 4600, '#51609c') + column(360, 880, '#7d5233') + column(410, 780, '#c48a56') + touch(hot);
+const peekTall = kind => backdrop('#51609c', '#8a6a52', 900) + '<rect x="330" y="-60" width="900" height="70" fill="#7d5233"/>' + peek(kind);
+const kitchenTall = big => backdrop('#e6efe9', '#b9a586', 740) + column(690, 220, '#aab1bd', -2500, 2510) + kitchen(big);
+const stairsTall = () => backdrop('#ece7da', '#c9c2af', 450) + column(440, 720, '#bcc3ce', 890, 2100) + stairs();
+const windowTall = () => column(-1500, 4600, '#51609c') + column(90, 170, '#e8c65a', -2500, 2510) + column(1340, 170, '#e8c65a', -2500, 2510) + windowEnd();
+const homeTop = '#f3e3c3', homeFloor = '#b98f63';
+
+const TALL = {
+  bedroom: () => [bedroomTall(), [0, 180, 900, 1070], [0, 385, 900, 1040]],
+  bedroomShut: () => [bedroomTall({ leak: true }), [0, 180, 900, 1070], [0, 385, 900, 1040]],
+  bedroomSealed: () => [bedroomTall({ seal: true }), [0, 180, 900, 1070], [0, 385, 900, 1040]],
+  roomFire: () => [bedroomTall({ fire: true }), [0, 180, 900, 1070], [0, 385, 900, 1050]],
+  touchHot: () => [touchTall(true), [360, 40, 1240, 900]],
+  touchCool: () => [touchTall(false), [360, 40, 1240, 900]],
+  peekThick: () => [peekTall('thick'), [330, -40, 1230, 900]],
+  peekThin: () => [peekTall('thin'), [330, -40, 1230, 900]],
+  peekClear: () => [peekTall('clear'), [330, -40, 1230, 900]],
+  frontDoor: () => [backdrop(homeTop, homeFloor, 700) + frontDoor(), [500, 50, 1450, 820]],
+  corridor: () => [corridorTall(), [0, 340, 900, 1000]],
+  stairSmoke: () => [stairsTall(), [400, 80, 1420, 900]],
+  roomExit: () => [backdrop(homeTop, homeFloor, 760) + roomExit(), [440, 40, 1310, 860]],
+  kitchen: () => [kitchenTall(false), [170, 120, 1200, 850]],
+  kitchenBig: () => [kitchenTall(true), [170, 60, 1200, 850]],
+  sleeveFire: () => [backdrop(homeTop, homeFloor, 600) + sleeve(false), [380, 300, 1240, 900]],
+  sleeveOut: () => [backdrop(homeTop, homeFloor, 600) + sleeve(true), [380, 100, 1240, 900]],
+  window: () => [windowTall(), [320, 40, 1290, 860]],
+  outside: () => [backdrop('#141c40', '#4b5575', 690) + outside(), [150, 40, 1470, 860]]
+};
+
+const drawScene = (name, tall) => {
+  const wrap = body => `<svg viewBox="0 0 1600 900" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${DEFS}${body}</svg>`;
+  if (tall) {
+    const [body, look, choose = look] = TALL[name]();
+    return { look, choose, svg: wrap(body) };
+  }
   const [body, x, y] = SCENES[name]();
-  return { x, y, svg: `<svg viewBox="0 0 1600 900" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${DEFS}${body}</svg>` };
+  return { x, y, svg: wrap(body) };
 };
 const FIGHTER = `<svg viewBox="30 20 240 340" aria-hidden="true">${fighter}</svg>`;
