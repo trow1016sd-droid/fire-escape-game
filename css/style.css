@@ -1,4 +1,5 @@
 :root{--night:#1b2447;--paper:#fffdf6;--ink:#1d2440;--exit:#0b7a4b;--exit-d:#075836;--line:#c9cde0;--warn:#b8371f;--fs:clamp(18px,1.35vw + 12px,42px);--gap:clamp(8px,.9vw,18px)}
+.zhu{--fs:clamp(21px,1.35vw + 12px,42px)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--night);color:var(--ink);font:500 var(--fs)/1.5 "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -44,6 +45,15 @@ p,h1{margin:0;text-wrap:pretty}
 .opt.right b{background:#fff;color:var(--exit)}
 .opt.wrong{border-color:var(--warn);color:var(--warn)}
 .opt.wrong b{background:var(--warn)}
+/* 注音：右側直排。::after 是注音符號，::before 是聲調，--n 是符號個數 */
+.zhu .z{position:relative;padding-right:.56em;white-space:nowrap}
+.zhu .z::after{content:attr(data-z);content:attr(data-z) / "";position:absolute;left:2.67em;top:50%;width:1em;transform:translateY(-50%);font-size:.38em;font-weight:600;line-height:1;text-align:center;white-space:pre}
+.zhu .z:not(.t1)::before{content:"";position:absolute;font-size:.38em;left:3.64em;top:calc(50% + (var(--n) - 1)*.5em - .42em);width:.38em;height:.38em;background:currentColor}
+.zhu .t2::before{clip-path:polygon(0 80%,80% 0,100% 20%,20% 100%)}
+.zhu .t3::before{clip-path:polygon(0 20%,20% 0,50% 55%,80% 0,100% 20%,50% 100%)}
+.zhu .t4::before{clip-path:polygon(0 20%,20% 0,100% 80%,80% 100%)}
+.zhu .z.t5::before{left:3.03em;top:calc(50% - var(--n)*.5em - .28em);width:.28em;height:.28em;border-radius:50%}
+html:not(.zhu) .zy{display:none}
 [hidden]{display:none!important}
 .locked{pointer-events:none}
 .go{min-height:56px;padding:.45em 1.2em;border:0;border-radius:14px;background:var(--exit);color:#fff;font-weight:800}
@@ -55,7 +65,13 @@ p,h1{margin:0;text-wrap:pretty}
 .ff{flex:none;width:clamp(84px,13vw,230px)}
 .ff svg{display:block;width:100%;max-height:32vh}
 .who{color:var(--warn);font-weight:800}
-#sound{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));min-height:44px;padding:0 .9em;font-size:max(15px,.7em);font-weight:700;border:0;border-radius:10px;background:var(--paper)}
+#tools{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:flex;justify-content:flex-end;gap:8px;pointer-events:none}
+#tools button{min-height:44px;padding:0 .8em;font-size:clamp(15px,.7em,26px);font-weight:700;border:0;border-radius:10px;background:var(--paper);pointer-events:auto}
+#restart{margin-right:auto}
+#confirm{width:min(24em,calc(100vw - 32px));border:0;border-radius:20px;padding:1.2em;background:var(--paper);color:inherit}
+#confirm::backdrop{background:#0a0e22cc}
+#confirm .say{font-size:1.25em}
+#confirm p{margin-bottom:.7em}
 #screen{display:none}
 #screen.home,#screen.recap,#screen.compare{display:grid;position:fixed;inset:0;z-index:2;overflow-y:auto;padding:max(64px,4vh) 20px 24px}
 #screen.home{align-items:end;justify-items:start;padding:20px clamp(16px,5vw,90px) clamp(16px,6vh,70px)}
@@ -95,5 +111,6 @@ li p{padding:0 0 .7em 2.3em}
 .card [hidden]{display:none}
 .key{min-height:1.5em;margin:.6em 0;font-weight:800}
 @media (min-width:900px) and (min-height:521px){.opts{grid-template-columns:repeat(3,1fr)}#panel{padding:calc(var(--gap)*1.4) 3vw calc(var(--gap)*1.8)}}
-@media (orientation:landscape) and (max-height:520px){:root{--fs:17px;--gap:8px}#game{flex-direction:row}#panel{width:48%;max-height:none;display:flex;flex-direction:column;justify-content:center}#panel.talk{flex-direction:row}.opt,.go{min-height:48px}.ff{width:76px}#sound{right:auto;left:max(10px,env(safe-area-inset-left))}#screen.home{padding-top:60px}}
+@media (orientation:landscape) and (max-height:520px){:root{--fs:17px;--gap:8px}#game{flex-direction:row}#panel{width:48%;max-height:none;display:flex;flex-direction:column;justify-content:center}#panel.talk{flex-direction:row}.opt,.go{min-height:48px}.ff{width:76px}#tools{right:auto}.zhu{--fs:19px}.zhu #panel{width:56%}.zhu .say,.zhu .opt{line-height:1.3}.zhu .opt{padding:.25em .6em}#screen.home{padding-top:60px}}
+@media (max-width:380px){.zhu #panel{max-height:70%}.zhu .say,.zhu .opt{line-height:1.4}.zhu .opt{padding:.35em .5em}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}

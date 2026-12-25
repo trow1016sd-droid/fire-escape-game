@@ -12,6 +12,8 @@
 
 宣導時按首頁的「講師指定情境」可以挑選要玩的那一局。鍵盤按 1、2、3 可以選答案。
 
+右上角可以開關注音（預設開啟，會記住上次的選擇）和聲音。左上角的「全部重來」會先問一次，確定後才清掉這一局、回到首頁。
+
 ## 放上 GitHub Pages
 
 存放庫的 Settings → Pages，Source 選 `Deploy from a branch`，Branch 選 `main` 和 `/ (root)`，按 Save。
@@ -21,9 +23,12 @@
 | 想改什麼 | 檔案 |
 | --- | --- |
 | 題目、選項、消防員台詞、情境順序 | `js/content.js` |
+| 注音 | `js/zhuyin.js` |
 | 畫面 | `js/scenes.js` |
 | 操作流程 | `js/game.js` |
 | 顏色、字級、版面 | `css/style.css` |
+
+題目用到新的國字時，要在 `js/zhuyin.js` 補上讀音，沒補的字不會出現注音。
 
 改安全內容時，請一起更新 [docs/sources.md](docs/sources.md)。
 
