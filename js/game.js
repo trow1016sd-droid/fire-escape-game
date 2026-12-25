@@ -1,6 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const stage = $('stage'), sceneEl = $('scene'), panel = $('panel'), screen = $('screen'), soundBtn = $('sound');
+  const tools = $('tools'), zhuyinBtn = $('zhuyin'), restartBtn = $('restart'), dialog = $('confirm');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let run = null, busy = false, lastId = 0, muted = false, audio = null, view = { x: 800, y: 450 }, token = 0;
 
@@ -28,6 +29,27 @@
   };
   function paintSound() { soundBtn.textContent = muted ? '聲音：關' : '聲音：開'; soundBtn.setAttribute('aria-pressed', String(!muted)); }
   soundBtn.onclick = () => { muted = !muted; if (muted && audio) audio.suspend(); paintSound(); };
+
+  /* 注音：關掉時只是用 CSS 藏起來，選擇記在這台裝置上 */
+  let zhuyin = true;
+  try { zhuyin = localStorage.getItem('zhuyin') !== 'off'; } catch (e) { /* 不能儲存時就用預設 */ }
+  function paintZhuyin() {
+    document.documentElement.classList.toggle('zhu', zhuyin);
+    zhuyinBtn.textContent = zhuyin ? '注音：開' : '注音：關'; zhuyinBtn.setAttribute('aria-pressed', String(zhuyin));
+  }
+  zhuyinBtn.onclick = () => {
+    zhuyin = !zhuyin; paintZhuyin();
+    try { localStorage.setItem('zhuyin', zhuyin ? 'on' : 'off'); } catch (e) { /* 同上 */ }
+  };
+
+  /* 全部重來：先問一次，避免投影時誤觸 */
+  $('confirm-title').innerHTML = zh('要全部重來嗎？');
+  $('confirm-note').innerHTML = zh('這一局會清掉，回到開始畫面。');
+  $('stay').innerHTML = zh('繼續玩');
+  $('wipe').innerHTML = zh('全部重來');
+  restartBtn.onclick = () => { dialog.showModal(); $('stay').focus(); };
+  $('stay').onclick = () => dialog.close();
+  $('wipe').onclick = () => { dialog.close(); home(); };
 
   /* 視角：畫面比螢幕寬時，可以拖曳轉頭看 */
   function place() {
@@ -63,7 +85,7 @@
     const pool = SCENARIOS.filter(s => s.id !== lastId);
     const sc = SCENARIOS.find(s => s.id === id) || pool[Math.random() * pool.length | 0];
     lastId = sc.id; run = { sc, i: 0, misses: [] };
-    screen.className = ''; screen.innerHTML = ''; soundBtn.hidden = false; $('game').inert = false;
+    screen.className = ''; screen.innerHTML = ''; tools.hidden = false; restartBtn.hidden = false; $('game').inert = false;
     step(); if (sc.steps[0] === 'wake') SFX.alarm();
   }
 
@@ -76,8 +98,8 @@
   function ask() {
     const st = STEPS[run.sc.steps[run.i]];
     panel.className = '';
-    panel.innerHTML = `<p class="say">${st.say}</p><div class="opts">${run.order.map((o, n) =>
-      `<button type="button" class="opt" data-o="${o}" ${run.tried.has(o) ? 'disabled' : ''}><b>${n + 1}</b><span>${st.options[o].t}</span></button>`).join('')}</div>`;
+    panel.innerHTML = `<p class="say">${zh(st.say)}</p><div class="opts">${run.order.map((o, n) =>
+      `<button type="button" class="opt" data-o="${o}" ${run.tried.has(o) ? 'disabled' : ''}><b>${n + 1}</b><span>${zh(st.options[o].t)}</span></button>`).join('')}</div>`;
     sceneEl.querySelectorAll('[data-spot]').forEach(g => {
       const o = st.options.findIndex(p => p.spot === g.dataset.spot);
       g.classList.toggle('spot', o >= 0 && !run.tried.has(o));
@@ -89,7 +111,7 @@
     choose(STEPS[run.sc.steps[run.i]].options.findIndex(p => p.spot === g.dataset.spot));
   });
   addEventListener('keydown', e => {
-    if (e.repeat || !/^[1-3]$/.test(e.key) || screen.className) return;
+    if (e.repeat || !/^[1-3]$/.test(e.key) || screen.className || dialog.open) return;
     const b = panel.querySelectorAll('.opt')[e.key - 1]; if (b && !b.disabled) b.click();
   });
 
@@ -109,7 +131,7 @@
       await wait(1100); if (me !== token) { stage.classList.remove('rewinding'); return; }
       stage.classList.remove('rewinding');
       panel.className = 'talk';
-      panel.innerHTML = `<div class="ff">${FIGHTER}</div><div><p class="who">消防員說</p><p class="say">${opt.no}</p><button type="button" class="go">倒帶，再選一次</button></div>`;
+      panel.innerHTML = `<div class="ff">${FIGHTER}</div><div><p class="who">${zh('消防員說')}</p><p class="say">${zh(opt.no)}</p><button type="button" class="go">${zh('倒帶，再選一次')}</button></div>`;
       const go = panel.querySelector('.go'); go.focus({ preventScroll: true });
       go.onclick = () => { busy = false; ask(); };
     }
@@ -118,29 +140,29 @@
   function finish() {
     const end = ENDINGS[run.sc.end];
     show(end.scene); panel.className = '';
-    panel.innerHTML = `<p class="title">${end.title}</p><p class="say">${end.say}</p><button type="button" class="go">看這一局的判斷路線</button>`;
+    panel.innerHTML = `<p class="title">${zh(end.title)}</p><p class="say">${zh(end.say)}</p><button type="button" class="go">${zh('看這一局的判斷路線')}</button>`;
     panel.querySelector('.go').onclick = recap;
   }
 
-  function openScreen(cls, html) { screen.className = cls; screen.innerHTML = html; soundBtn.hidden = cls !== 'home'; screen.scrollTop = 0; $('game').inert = true; }
+  function openScreen(cls, html) { screen.className = cls; screen.innerHTML = html; tools.hidden = cls !== 'home'; restartBtn.hidden = true; screen.scrollTop = 0; $('game').inert = true; }
 
   function recap() {
     const first = run.misses.filter(m => !m).length;
-    openScreen('recap', `<div class="sheet"><h1>你的判斷路線</h1><p class="lead">你完成了 ${run.misses.length} 個判斷${first ? `，有 ${first} 個一次就選對` : ''}。先說說看為什麼，再點開對答案。</p>
-      <ol>${run.sc.steps.map(k => `<li><details><summary>${STEPS[k].label}<i>為什麼？</i></summary><p>${STEPS[k].why}</p></details></li>`).join('')}</ol>
-      <div class="acts"><button type="button" class="go" id="next">最後一題：比一比</button><button type="button" class="plain" id="home">回到開始</button></div></div>`);
+    openScreen('recap', `<div class="sheet"><h1>${zh('你的判斷路線')}</h1><p class="lead">${zh(`你完成了 ${run.misses.length} 個判斷${first ? `，有 ${first} 個一次就選對` : ''}。先說說看為什麼，再點開對答案。`)}</p>
+      <ol>${run.sc.steps.map(k => `<li><details><summary><span>${zh(STEPS[k].label)}</span><i>${zh('為什麼？')}</i></summary><p>${zh(STEPS[k].why)}</p></details></li>`).join('')}</ol>
+      <div class="acts"><button type="button" class="go" id="next">${zh('最後一題：比一比')}</button><button type="button" class="plain" id="home">${zh('回到開始')}</button></div></div>`);
     $('next').onclick = compare; $('home').onclick = home;
   }
 
   function compare() {
     const p = PAIRS[run.sc.pair];
-    const card = c => `<button type="button" class="card" aria-expanded="false"><span class="pic">${drawScene(c.scene).svg}</span><strong>${c.t}</strong><span class="do${c.bad ? ' bad' : ''}" hidden>${c.do}</span><span class="tip">點一下看做法</span></button>`;
-    openScreen('compare', `<div class="sheet"><h1>比一比</h1><p class="lead">${p.ask}先說說看，再點圖片。</p><div class="pair">${card(p.a)}${card(p.b)}</div>
-      <p class="key" aria-live="polite"></p><div class="acts"><button type="button" class="go" id="again">再玩一次，換個情況</button><button type="button" class="plain" id="home">回到開始</button></div></div>`);
+    const card = c => `<button type="button" class="card" aria-expanded="false"><span class="pic">${drawScene(c.scene).svg}</span><strong>${zh(c.t)}</strong><span class="do${c.bad ? ' bad' : ''}" hidden>${zh(c.do)}</span><span class="tip">${zh('點一下看做法')}</span></button>`;
+    openScreen('compare', `<div class="sheet"><h1>${zh('比一比')}</h1><p class="lead">${zh(p.ask + '先說說看，再點圖片。')}</p><div class="pair">${card(p.a)}${card(p.b)}</div>
+      <p class="key" aria-live="polite"></p><div class="acts"><button type="button" class="go" id="again">${zh('再玩一次，換個情況')}</button><button type="button" class="plain" id="home">${zh('回到開始')}</button></div></div>`);
     const cards = [...screen.querySelectorAll('.card')];
     cards.forEach(b => { b.onclick = () => {
       b.setAttribute('aria-expanded', 'true'); b.querySelector('.do').hidden = false; b.querySelector('.tip').hidden = true;
-      if (cards.every(c => c.getAttribute('aria-expanded') === 'true')) screen.querySelector('.key').textContent = '差在這裡：' + p.key;
+      if (cards.every(c => c.getAttribute('aria-expanded') === 'true')) screen.querySelector('.key').innerHTML = zh('不一樣的地方：' + p.key);
     }; });
     $('again').onclick = () => start(); $('home').onclick = home;
   }
@@ -148,8 +170,8 @@
   function home() {
     token++; busy = false; run = null; stage.classList.remove('rewinding');
     show('bedroom'); panel.className = ''; panel.innerHTML = '';
-    openScreen('home', `<div class="sheet"><h1>失火了，怎麼辦？</h1><p class="lead">每一局的情況都不一樣。看清楚，再決定要怎麼做。</p>
-      <button type="button" class="go" id="play">開始</button>
+    openScreen('home', `<div class="sheet"><h1>${zh('失火了，怎麼辦？')}</h1><p class="lead">${zh('每一局的情況都不一樣。看清楚，再決定要怎麼做。')}</p>
+      <button type="button" class="go" id="play">${zh('開始')}</button>
       <details class="coach"><summary>講師指定情境</summary><div class="nums">${SCENARIOS.map(s => `<button type="button" class="plain" data-s="${s.id}">情境 ${s.id}<small>${s.name}</small></button>`).join('')}</div>
       <label><input type="checkbox" id="names"> 顯示情境名稱（會透露答案）</label></details></div>`);
     $('play').onclick = () => start();
@@ -157,5 +179,5 @@
     $('names').onchange = e => screen.classList.toggle('named', e.target.checked);
   }
 
-  paintSound(); home();
+  paintSound(); paintZhuyin(); home();
 })();
