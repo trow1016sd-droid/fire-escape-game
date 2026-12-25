@@ -11,12 +11,26 @@
 </head>
 <body>
 <main id="game">
-  <div id="stage"><div id="scene"></div><div id="rewind" aria-hidden="true"><svg viewBox="0 0 120 70"><path d="M58 5v60L8 35zM112 5v60L62 35z"/></svg></div></div>
+  <div id="stage"><div id="scene"></div><div id="talker" aria-hidden="true"></div><div id="rewind" aria-hidden="true"><svg viewBox="0 0 120 70"><path d="M58 5v60L8 35zM112 5v60L62 35z"/></svg></div></div>
   <section id="panel" aria-live="polite"></section>
-  <button id="sound" type="button"></button>
 </main>
 <div id="screen"></div>
+<div id="dots" aria-hidden="true"></div>
+<div id="tools">
+  <button id="menu" type="button" aria-label="選單" aria-expanded="false" aria-controls="menu-list"><i></i></button>
+  <div id="menu-list">
+    <button id="restart" type="button">全部重來</button>
+    <button id="zhuyin" type="button"></button>
+    <button id="sound" type="button"></button>
+  </div>
+</div>
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <p class="say" id="confirm-title"></p>
+  <p id="confirm-note"></p>
+  <div class="acts"><button type="button" class="go" id="stay"></button><button type="button" class="plain" id="wipe"></button></div>
+</dialog>
 <noscript>請開啟瀏覽器的 JavaScript 才能玩這個遊戲。</noscript>
+<script src="js/zhuyin.js"></script>
 <script src="js/content.js"></script>
 <script src="js/scenes.js"></script>
 <script src="js/game.js"></script>

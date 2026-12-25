@@ -53,7 +53,7 @@ function bedroom(o = {}) {
 <rect x="590" y="430" width="230" height="20" rx="4" fill="#dba56d"/><path d="M606 450h18v240h-18zM786 450h18v240h-18z" fill="#b98350"/><circle cx="640" cy="350" r="170" fill="url(#lamp)"/><path d="M612 330h64l18 46h-100z" fill="#ffd97a"/><path d="M640 376h8v50h-8zM620 422h48v8h-48z" fill="#e8ecf7"/><path d="M715 392h20v38h-20zM738 380h16v50h-16zM757 396h22v34h-22z" fill="#e2694f"/><path d="M738 380h16v50h-16z" fill="#4fb38a"/>
 <g data-spot="door">${door(890, 230, 240, 460)}${o.seal ? '<path d="M872 694q10-44 60-34q40-22 76 2q46-24 80 4q56-14 62 28q-140 20-278 0z" fill="#e2694f"/><path d="M900 676q60-14 110 4M1040 672q40-8 74 8" stroke="#b94c36" stroke-width="6" fill="none"/>' : ''}</g>
 ${o.leak ? smoke('thin', 880, 620, 250, 70, 9) : ''}
-<g data-spot="bath"><rect x="1320" y="250" width="216" height="440" fill="#aab6d8"/><rect x="1338" y="268" width="180" height="422" fill="#dfe8f5"/><path d="M1360 570h136M1360 592h136M1360 614h136" stroke="#aab6d8" stroke-width="8"/><circle cx="1500" cy="480" r="10" fill="#8593bd"/><rect x="1368" y="320" width="120" height="56" rx="10" fill="#3f7fc0"/><text x="1428" y="360" text-anchor="middle" font-size="36" font-weight="700" fill="#fff">廁所</text></g>
+<g data-spot="bath"><rect x="1320" y="250" width="216" height="440" fill="#aab6d8"/><rect x="1338" y="268" width="180" height="422" fill="#dfe8f5"/><path d="M1360 570h136M1360 592h136M1360 614h136" stroke="#aab6d8" stroke-width="8"/><circle cx="1500" cy="480" r="10" fill="#8593bd"/><rect x="1368" y="320" width="120" height="56" rx="10" fill="#3f7fc0"/>${sign(1428, 360, 36, '廁所', '#fff', 700)}</g>
 <g data-spot="bag"><path d="M1190 600q0-40 46-40t46 40" fill="none" stroke="#8e2f3f" stroke-width="12"/><rect x="1172" y="592" width="128" height="140" rx="26" fill="#d24b5e"/><rect x="1190" y="660" width="92" height="56" rx="12" fill="#b43a4d"/><rect x="1222" y="650" width="28" height="22" rx="4" fill="#f0d58a"/></g>
 ${o.fire ? `<path d="M600 470q-30 120 10 210t60 60" stroke="#f4f6fb" stroke-width="9" fill="none"/><rect x="600" y="722" width="170" height="36" rx="10" fill="#f4f6fb" transform="rotate(4 680 740)"/><circle cx="640" cy="740" r="6" fill="#51609c"/><circle cx="740" cy="746" r="6" fill="#51609c"/>${flame(690, 740, 1.15)}${smoke('thin', 560, 60, 330, 420, 12)}${smoke('thick', 520, -40, 420, 70, 7)}` : ''}
 <g transform="translate(760 70)"><ellipse rx="66" ry="24" fill="#f4f6fb"/><ellipse cy="10" rx="40" ry="14" fill="#cfd6ea"/><circle class="alarm" cy="14" r="10" fill="#ff4b3a"/><g class="alarm" stroke="#ff8a75" stroke-width="8" fill="none" stroke-linecap="round"><path d="M-92-6q-16 22 0 44M92-6q16 22 0 44"/></g></g>
@@ -62,7 +62,7 @@ ${o.fire ? `<path d="M600 470q-30 120 10 210t60 60" stroke="#f4f6fb" stroke-widt
 
 function touch(isHot) {
   return `<rect width="1600" height="900" fill="#51609c"/><rect x="360" width="880" height="900" fill="#7d5233"/><rect x="410" y="30" width="780" height="870" fill="#c48a56"/><rect x="510" y="110" width="580" height="380" rx="18" fill="#b57b48"/><rect x="510" y="600" width="580" height="300" rx="18" fill="#b57b48"/><circle cx="1130" cy="560" r="34" fill="#f0d58a"/>
-${isHot ? `<ellipse class="glow" cx="800" cy="250" rx="520" ry="330" fill="url(#hot)"/><g class="heat" fill="none" stroke="#fff0d0" stroke-width="14" stroke-linecap="round"><path d="M600 300q-30-40 0-80t0-80"/><path d="M1010 300q-30-40 0-80t0-80"/></g><g class="ouch">${hand(850, 500, 1.35, 14)}</g><g fill="#ffe27a" stroke="#d2492a" stroke-width="8" stroke-linejoin="round"><path d="M1090 170l34 42 50-22-10 54 52 20-48 28 16 52-54-14-30 44-26-46-52 14 14-52-48-26 52-22-12-52 50 18z"/></g><text x="1112" y="282" text-anchor="middle" font-size="66" font-weight="900" fill="#c23a1e">燙！</text>` : hand(800, 360, 1.35, 4)}`;
+${isHot ? `<ellipse class="glow" cx="800" cy="250" rx="520" ry="330" fill="url(#hot)"/><g class="heat" fill="none" stroke="#fff0d0" stroke-width="14" stroke-linecap="round"><path d="M600 300q-30-40 0-80t0-80"/><path d="M1010 300q-30-40 0-80t0-80"/></g><g class="ouch">${hand(850, 500, 1.35, 14)}</g><g fill="#ffe27a" stroke="#d2492a" stroke-width="8" stroke-linejoin="round"><path d="M1090 170l34 42 50-22-10 54 52 20-48 28 16 52-54-14-30 44-26-46-52 14 14-52-48-26 52-22-12-52 50 18z"/></g>${sign(1108, 280, 54, '燙！', '#c23a1e', 900)}` : hand(800, 360, 1.35, 4)}`;
 }
 
 function livingGap(x, w) { /* 從房門縫看到的客廳 */
@@ -80,8 +80,8 @@ ${kind === 'thick' ? smoke('thick', 700, -40, 420, 130, 9) : kind === 'thin' ? s
 
 function corridor() {
   return `<rect width="1600" height="900" fill="#efe3ca"/><path d="M0 900L520 600H1080L1600 900Z" fill="#b9a586"/><path d="M0 0L520 180H1080L1600 0Z" fill="#fbf5e6"/><rect x="520" y="180" width="560" height="420" fill="#e2d4b6"/><path d="M620 40h360l-30 40H650z" fill="#fff"/>
-<g data-spot="lift"><path d="M110 210L400 262V668L110 800Z" fill="#8e98ab"/><path d="M140 244L372 284V654L140 756Z" fill="#c5ccd9"/><path d="M256 264V705" stroke="#8e98ab" stroke-width="8"/><rect x="420" y="430" width="34" height="70" rx="8" fill="#5c667a"/><circle cx="437" cy="450" r="8" fill="#ffd97a"/><circle cx="437" cy="480" r="8" fill="#ffd97a"/><rect x="170" y="150" width="170" height="62" rx="10" fill="#5c667a"/><text x="255" y="196" text-anchor="middle" font-size="44" font-weight="700" fill="#fff">電梯</text></g>
-<rect x="600" y="240" width="400" height="360" fill="#6b7280"/><rect x="680" y="196" width="240" height="40" rx="6" fill="#0b8f58"/><text x="800" y="228" text-anchor="middle" font-size="32" font-weight="700" fill="#fff">安全梯</text>
+<g data-spot="lift"><path d="M110 210L400 262V668L110 800Z" fill="#8e98ab"/><path d="M140 244L372 284V654L140 756Z" fill="#c5ccd9"/><path d="M256 264V705" stroke="#8e98ab" stroke-width="8"/><rect x="420" y="430" width="34" height="70" rx="8" fill="#5c667a"/><circle cx="437" cy="450" r="8" fill="#ffd97a"/><circle cx="437" cy="480" r="8" fill="#ffd97a"/><rect x="170" y="150" width="170" height="62" rx="10" fill="#5c667a"/>${sign(255, 196, 44, '電梯', '#fff', 700)}</g>
+<rect x="600" y="240" width="400" height="360" fill="#6b7280"/><rect x="680" y="196" width="240" height="40" rx="6" fill="#0b8f58"/>${sign(800, 228, 32, '安全梯', '#fff', 700)}
 <g data-spot="up"><path d="M600 240H800V600H600Z" fill="#8a92a0"/><path d="M610 600h180v-44h-150zM640 556h150v-44H668zM668 512h122v-44H694zM694 468h96v-44h-70zM720 424h70v-44h-46z" fill="#cfd4dc" stroke="#7a8290" stroke-width="4"/><path d="M660 330l40-46 40 46M700 290v66" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
 <g data-spot="down"><path d="M800 240H1000V600H800Z" fill="#59616f"/><path d="M810 470h180v26H830zM830 500h160v26H850zM850 530h140v26H870zM870 560h120v36H890z" fill="#aab1bd" stroke="#59616f" stroke-width="4"/><path d="M810 470V360L990 470" stroke="#e8c65a" stroke-width="12" fill="none"/><path d="M880 330l40 46 40-46M920 370v-66" stroke="#8ff0bd" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
 <g data-none><path d="M1200 262L1490 210V800L1200 668Z" fill="#7d5233"/><path d="M1224 286L1462 246V760L1224 650Z" fill="#c48a56"/><circle cx="1250" cy="470" r="13" fill="#f0d58a"/></g>`;
@@ -91,7 +91,7 @@ function stairs() {
   let st = '';
   for (let i = 0; i < 7; i++) { const y = 330 + i * 26 + i * i * 9, w = 300 + i * 70; st = `<path d="M${800 - w / 2} ${y}h${w}v${60 + i * 12}h-${w}z" fill="${i % 2 ? '#aab1bd' : '#bcc3ce'}"/><path d="M${800 - w / 2} ${y}h${w}v10h-${w}z" fill="#e8c65a"/>` + st; }
   /* 近的階梯在下方，越遠越低越暗 */
-  return `<rect width="1600" height="900" fill="#d9d3c3"/><path d="M0 0H1600V120L1000 250H600L0 120Z" fill="#ece7da"/><path d="M600 250H1000V420H600Z" fill="#6b7280"/><path d="M0 120L600 250V420L0 900Z" fill="#c9c2af"/><path d="M1600 120L1000 250V420L1600 900Z" fill="#c9c2af"/>${st}<path d="M60 700L600 330M1540 700L1000 330" stroke="#8e5a3a" stroke-width="22" stroke-linecap="round"/><rect x="1190" y="250" width="220" height="70" rx="8" fill="#0b8f58"/><text x="1300" y="298" text-anchor="middle" font-size="36" font-weight="700" fill="#fff">往下 ↓</text>
+  return `<rect width="1600" height="900" fill="#d9d3c3"/><path d="M0 0H1600V120L1000 250H600L0 120Z" fill="#ece7da"/><path d="M600 250H1000V420H600Z" fill="#6b7280"/><path d="M0 120L600 250V420L0 900Z" fill="#c9c2af"/><path d="M1600 120L1000 250V420L1600 900Z" fill="#c9c2af"/>${st}<path d="M60 700L600 330M1540 700L1000 330" stroke="#8e5a3a" stroke-width="22" stroke-linecap="round"/><rect x="1190" y="250" width="220" height="70" rx="8" fill="#0b8f58"/>${sign(1300, 298, 36, '往下↓', '#fff', 700)}
 ${smoke('thick', 560, 260, 480, 240, 16)}${smoke('thick', 480, 120, 600, 200, 5)}`;
 }
 
@@ -114,7 +114,7 @@ function outside() {
 function frontDoor() {
   return `<rect width="1600" height="900" fill="#f3e3c3"/><rect y="700" width="1600" height="200" fill="#b98f63"/><rect y="684" width="1600" height="18" fill="#d8c39a"/>
 <g data-spot="door"><rect x="600" y="130" width="400" height="570" fill="#47536b"/><rect x="626" y="156" width="348" height="544" fill="#6d3f35"/><rect x="664" y="196" width="272" height="200" rx="8" fill="#7f4c40"/><rect x="664" y="440" width="272" height="220" rx="8" fill="#7f4c40"/><circle cx="800" cy="296" r="13" fill="#f0d58a"/><rect x="908" y="400" width="26" height="86" rx="12" fill="#f0d58a"/></g>
-<rect x="690" y="70" width="220" height="46" rx="8" fill="#47536b"/><text x="800" y="105" text-anchor="middle" font-size="34" font-weight="700" fill="#fff">大門</text>
+<rect x="690" y="70" width="220" height="46" rx="8" fill="#47536b"/>${sign(800, 105, 34, '大門', '#fff', 700)}
 <rect x="1100" y="470" width="330" height="214" rx="10" fill="#8a5a3a"/><path d="M1116 540h298M1116 610h298" stroke="#6d4529" stroke-width="10"/><g fill="#d24b5e"><path d="M1140 536q0-34 34-30l36 20q14 4 12 10z"/><path d="M1240 536q0-34 34-30l36 20q14 4 12 10z"/></g><g fill="#4f9ad6"><path d="M1140 606q0-34 34-30l36 20q14 4 12 10z"/><path d="M1240 606q0-34 34-30l36 20q14 4 12 10z"/></g><path d="M1240 470q-30-90 24-120q54 30 24 120z" fill="#4fa06c"/>
 <rect x="190" y="210" width="270" height="190" rx="8" fill="#8a5a3a"/><rect x="208" y="228" width="234" height="154" fill="#fdf1c7"/><g fill="#d9855f"><circle cx="270" cy="300" r="26"/><path d="M230 382q0-54 40-54t40 54z"/></g><g fill="#4f9ad6"><circle cx="370" cy="290" r="28"/><path d="M326 382q0-60 44-60t44 60z"/></g><g data-spot="toy" ><rect x="180" y="600" width="250" height="110" rx="12" fill="#4c9a8f"/><circle cx="250" cy="580" r="40" fill="#e2694f"/><rect x="310" y="540" width="70" height="70" rx="8" fill="#f0c65a"/><rect x="180" y="620" width="250" height="90" rx="12" fill="#3c8278"/></g>
 <ellipse cx="800" cy="770" rx="290" ry="40" fill="#d98a6a"/>`;
@@ -158,20 +158,20 @@ function towelDoor() {
 }
 function plasticDoor() {
   return `<rect width="1600" height="900" fill="#51609c"/><rect y="760" width="1600" height="140" fill="#8a6a52"/><rect x="500" y="60" width="600" height="700" fill="#1f1f26"/>${smoke('thick', 500, 60, 600, 600, 16)}
-<path d="M530 90H1070V430q-26 90-60 20t-70 40t-80-10t-76 50t-70-60t-60 30t-64-60t-60-10z" fill="#dfe8f5"/><path d="M530 760V640q60-60 120 0t130-10t120 20t170-20V760Z" fill="#dfe8f5"/><path d="M590 700h420" stroke="#aab6d8" stroke-width="14"/><rect x="690" y="180" width="220" height="90" rx="14" fill="#3f7fc0"/><text x="800" y="244" text-anchor="middle" font-size="56" font-weight="700" fill="#fff">塑膠門</text>${smoke('thick', 420, -60, 760, 90, 9)}`;
+<path d="M530 90H1070V430q-26 90-60 20t-70 40t-80-10t-76 50t-70-60t-60 30t-64-60t-60-10z" fill="#dfe8f5"/><path d="M530 760V640q60-60 120 0t130-10t120 20t170-20V760Z" fill="#dfe8f5"/><path d="M590 700h420" stroke="#aab6d8" stroke-width="14"/><rect x="655" y="180" width="290" height="90" rx="14" fill="#3f7fc0"/>${sign(800, 244, 56, '塑膠門', '#fff', 700)}${smoke('thick', 420, -60, 760, 90, 9)}`;
 }
 function woodDoor() {
-  return `<rect width="1600" height="900" fill="#51609c"/><rect y="760" width="1600" height="140" fill="#8a6a52"/>${door(530, 90, 540, 670)}<rect x="690" y="180" width="220" height="90" rx="14" fill="#7d5233"/><text x="800" y="244" text-anchor="middle" font-size="56" font-weight="700" fill="#fff">木門</text>`;
+  return `<rect width="1600" height="900" fill="#51609c"/><rect y="760" width="1600" height="140" fill="#8a6a52"/>${door(530, 90, 540, 670)}<rect x="690" y="180" width="220" height="90" rx="14" fill="#7d5233"/>${sign(800, 244, 56, '木門', '#fff', 700)}`;
 }
 function adultFight() {
   return `<rect width="1600" height="900" fill="#e6efe9"/><rect y="760" width="1600" height="140" fill="#b9a586"/>${flame(1240, 800, 1.1)}<path d="M760 560L1210 640V780L760 580Z" fill="#fff" opacity=".85"/>${person(520, 840, 1.75, { color: '#d9855f', arms: 'M-46-246L20-170M46-246L104-170' })}<g transform="rotate(8 680 580)"><rect x="620" y="520" width="80" height="170" rx="28" fill="#d8342b"/><rect x="646" y="492" width="28" height="32" fill="#23262f"/><path d="M660 506q80-10 110 60" stroke="#23262f" stroke-width="14" fill="none"/></g>`;
 }
 function childShout() {
-  return `<rect width="1600" height="900" fill="#f3e3c3"/><rect y="760" width="1600" height="140" fill="#b98f63"/>${person(560, 850, 1.6, { shout: true, arms: 'M-46-246L-110-290M46-246L30-300' })}<path d="M800 130h560q40 0 40 40v170q0 40-40 40H900l-150 90 60-110q-50-10-50-60V170q0-40 40-40z" fill="#fff" stroke="#23262f" stroke-width="9"/><text x="1082" y="290" text-anchor="middle" font-size="110" font-weight="900" fill="#c23a1e">失火了！</text>`;
+  return `<rect width="1600" height="900" fill="#f3e3c3"/><rect y="760" width="1600" height="140" fill="#b98f63"/>${person(560, 850, 1.6, { shout: true, arms: 'M-46-246L-110-290M46-246L30-300' })}<path d="M800 130h560q40 0 40 40v170q0 40-40 40H900l-150 90 60-110q-50-10-50-60V170q0-40 40-40z" fill="#fff" stroke="#23262f" stroke-width="9"/>${sign(1082, 290, 96, '失火了！', '#c23a1e', 900)}`;
 }
 
 const SCENES = {
-  /* 每個畫面：[內容, 視線焦點 x, 焦點 y]，手機直式時會先看向焦點 */
+  /* 橫式畫面：[內容, 視線焦點 x, 焦點 y]，裁切時以焦點為中心 */
   bedroom: () => [bedroom(), 1060, 470],
   bedroomShut: () => [bedroom({ leak: true }), 1060, 520],
   bedroomSealed: () => [bedroom({ seal: true }), 500, 430],
@@ -198,8 +198,74 @@ const SCENES = {
   window: () => [windowEnd(), 1000, 440],
   outside: () => [outside(), 900, 500]
 };
-const drawScene = name => {
+
+/* 直式畫面：手機，以及橫放平板左側的場景。
+ * 每個畫面：[內容, 看現場時的範圍, 選做法時的範圍]，範圍是 [左, 上, 右, 下]，會完整放進可見區域。
+ * 範圍外的牆和地板也要畫，因為螢幕比例不同時會露出來。 */
+const backdrop = (top, bottom, y) => `<rect x="-1500" y="-2500" width="4600" height="${2500 + y}" fill="${top}"/><rect x="-1500" y="${y}" width="4600" height="2500" fill="${bottom}"/>`;
+const column = (x, w, fill, y = -2500, h = 5500) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+
+/* 從橫式畫面取出單一物件，直式版共用同一份圖 */
+const pick = (body, spot) => {
+  const box = document.createElement('div');
+  box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  return box.querySelector(`[data-spot="${spot}"]`).outerHTML;
+};
+
+function bedroomTall(o = {}) {
+  return `${backdrop('#51609c', '#8a6a52', 985)}<rect x="-1500" y="971" width="4600" height="18" fill="#3e4a80"/>
+<g transform="translate(450 235) scale(1.25)"><ellipse rx="66" ry="24" fill="#f4f6fb"/><ellipse cy="10" rx="40" ry="14" fill="#cfd6ea"/><circle class="alarm" cy="14" r="10" fill="#ff4b3a"/><path class="alarm" d="M-92-6q-16 22 0 44M92-6q16 22 0 44" stroke="#ff8a75" stroke-width="8" fill="none" stroke-linecap="round"/></g>
+<g data-spot="window"><rect x="36" y="410" width="250" height="300" rx="8" fill="#e8ecf7"/>${city(54, 428, 214, 264, 'c3')}<path d="M161 428v264M54 560h214" stroke="#e8ecf7" stroke-width="11"/><path d="M14 392h294v22H14z" fill="#d9b13b"/><path d="M20 414h50q-4 180-30 330H20zM302 414h-50q4 180 30 330h20z" fill="#e8c65a"/></g>
+<g data-spot="door">${door(345, 440, 272, 532)}${o.seal ? '<g transform="translate(-663 190) scale(1.133)"><path d="M872 694q10-44 60-34q40-22 76 2q46-24 80 4q56-14 62 28q-140 20-278 0z" fill="#e2694f"/><path d="M900 676q60-14 110 4M1040 672q40-8 74 8" stroke="#b94c36" stroke-width="6" fill="none"/></g>' : ''}</g>
+${o.leak ? smoke('thin', 335, 880, 290, 90, 10) : ''}
+<g data-spot="bath"><rect x="672" y="490" width="196" height="482" fill="#aab6d8"/><rect x="688" y="506" width="164" height="466" fill="#dfe8f5"/><path d="M706 860h128M706 884h128" stroke="#aab6d8" stroke-width="8"/><circle cx="836" cy="740" r="10" fill="#8593bd"/><rect x="694" y="556" width="152" height="66" rx="10" fill="#3f7fc0"/>${sign(770, 604, 44, '廁所')}</g>
+${o.fire ? `<path d="M40 760q-20 120 20 200t50 50" stroke="#f4f6fb" stroke-width="9" fill="none"/><rect x="76" y="1000" width="170" height="36" rx="10" fill="#f4f6fb"/><circle cx="110" cy="1018" r="6" fill="#51609c"/><circle cx="212" cy="1018" r="6" fill="#51609c"/>${flame(162, 1012, 1.15)}${smoke('thin', 20, 330, 330, 430, 12)}${smoke('thick', 0, 200, 420, 80, 7)}` : `<g transform="translate(-1055 288)">${pick(bedroom(), 'bag')}</g>`}
+<path d="M-1500 3000V1130Q-700 1070 0 1120Q160 1060 330 1100Q520 1050 700 1110Q1400 1070 3100 1130V3000Z" fill="#3f8f86"/>`;
+}
+
+function corridorTall() {
+  const side = corridor();
+  return `${backdrop('#efe3ca', '#b9a586', 960)}<rect x="-1500" y="944" width="4600" height="18" fill="#d8c39a"/>
+<g data-spot="lift"><rect x="40" y="470" width="290" height="490" fill="#8e98ab"/><rect x="66" y="496" width="238" height="464" fill="#c5ccd9"/><path d="M185 496v464" stroke="#8e98ab" stroke-width="8"/><rect x="345" y="690" width="34" height="80" rx="8" fill="#5c667a"/><circle cx="362" cy="714" r="8" fill="#ffd97a"/><circle cx="362" cy="746" r="8" fill="#ffd97a"/><rect x="85" y="376" width="200" height="74" rx="10" fill="#5c667a"/>${sign(185, 430, 54, '電梯')}</g>
+<g transform="translate(-320 180) scale(1.2 1.3)">${pick(side, 'up')}${pick(side, 'down')}</g><rect x="500" y="376" width="280" height="74" rx="10" fill="#0b8f58"/>${sign(640, 430, 54, '安全梯')}`;
+}
+
+const touchTall = hot => column(-1500, 4600, '#51609c') + column(360, 880, '#7d5233') + column(410, 780, '#c48a56') + touch(hot);
+const peekTall = kind => backdrop('#51609c', '#8a6a52', 900) + '<rect x="330" y="-60" width="900" height="70" fill="#7d5233"/>' + peek(kind);
+const kitchenTall = big => backdrop('#e6efe9', '#b9a586', 740) + column(690, 220, '#aab1bd', -2500, 2510) + kitchen(big);
+const stairsTall = () => backdrop('#ece7da', '#c9c2af', 450) + column(440, 720, '#bcc3ce', 890, 2100) + stairs();
+const windowTall = () => column(-1500, 4600, '#51609c') + column(90, 170, '#e8c65a', -2500, 2510) + column(1340, 170, '#e8c65a', -2500, 2510) + windowEnd();
+const homeTop = '#f3e3c3', homeFloor = '#b98f63';
+
+const TALL = {
+  bedroom: () => [bedroomTall(), [0, 180, 900, 1070], [0, 385, 900, 1040]],
+  bedroomShut: () => [bedroomTall({ leak: true }), [0, 180, 900, 1070], [0, 385, 900, 1040]],
+  bedroomSealed: () => [bedroomTall({ seal: true }), [0, 180, 900, 1070], [0, 385, 900, 1040]],
+  roomFire: () => [bedroomTall({ fire: true }), [0, 180, 900, 1070], [0, 385, 900, 1050]],
+  touchHot: () => [touchTall(true), [360, 40, 1240, 900]],
+  touchCool: () => [touchTall(false), [360, 40, 1240, 900]],
+  peekThick: () => [peekTall('thick'), [330, -40, 1230, 900]],
+  peekThin: () => [peekTall('thin'), [330, -40, 1230, 900]],
+  peekClear: () => [peekTall('clear'), [330, -40, 1230, 900]],
+  frontDoor: () => [backdrop(homeTop, homeFloor, 700) + frontDoor(), [500, 50, 1450, 820]],
+  corridor: () => [corridorTall(), [0, 340, 900, 1000]],
+  stairSmoke: () => [stairsTall(), [400, 80, 1420, 900]],
+  roomExit: () => [backdrop(homeTop, homeFloor, 760) + roomExit(), [440, 40, 1310, 860]],
+  kitchen: () => [kitchenTall(false), [170, 120, 1200, 850]],
+  kitchenBig: () => [kitchenTall(true), [170, 60, 1200, 850]],
+  sleeveFire: () => [backdrop(homeTop, homeFloor, 600) + sleeve(false), [380, 300, 1240, 900]],
+  sleeveOut: () => [backdrop(homeTop, homeFloor, 600) + sleeve(true), [380, 100, 1240, 900]],
+  window: () => [windowTall(), [320, 40, 1290, 860]],
+  outside: () => [backdrop('#141c40', '#4b5575', 690) + outside(), [150, 40, 1470, 860]]
+};
+
+const drawScene = (name, tall) => {
+  const wrap = body => `<svg viewBox="0 0 1600 900" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${DEFS}${body}</svg>`;
+  if (tall) {
+    const [body, look, choose = look] = TALL[name]();
+    return { look, choose, svg: wrap(body) };
+  }
   const [body, x, y] = SCENES[name]();
-  return { x, y, svg: `<svg viewBox="0 0 1600 900" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${DEFS}${body}</svg>` };
+  return { x, y, svg: wrap(body) };
 };
 const FIGHTER = `<svg viewBox="30 20 240 340" aria-hidden="true">${fighter}</svg>`;
