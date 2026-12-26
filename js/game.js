@@ -78,7 +78,7 @@
   addEventListener('resize', applyMode);
 
   /* 場景：直式畫面把整個範圍放進沒有被文字擋住的地方；橫式畫面填滿，太寬時可以拖曳 */
-  let scene = { name: 'bedroom', tall: null }, near = false;
+  let scene = { name: 'home', tall: null }, near = false;
   function paint() {
     Object.assign(scene, drawScene(scene.name, scene.tall));
     sceneEl.innerHTML = scene.svg; view = { x: scene.x, y: scene.y }; paintSpots();
@@ -92,7 +92,8 @@
       const cover = screen.className === 'home' ? screen.querySelector('.sheet') : mode === 'phone' ? panel : null;
       const edge = cover ? cover.getBoundingClientRect().top - stage.getBoundingClientRect().top : 0;
       if (edge > 0 && edge < H) bottom = edge;
-      const [x0, y0, x1, y1] = near ? scene.choose : scene.look, top = mode === 'side' ? 8 : 52;
+      const logo = screen.querySelector('.logo');
+      const [x0, y0, x1, y1] = near ? scene.choose : scene.look, top = logo ? logo.getBoundingClientRect().bottom - logo.clientHeight * .16 : mode === 'side' ? 8 : 52;
       k = Math.min(W / (x1 - x0), Math.max(80, bottom - top) / (y1 - y0));
       x = W / 2 - (x0 + x1) / 2 * k; y = (top + bottom) / 2 - (y0 + y1) / 2 * k;
     } else {
@@ -101,6 +102,9 @@
       x = clamp(W / 2 - view.x * k, W - 1600 * k); y = clamp(H / 2 - view.y * k, H - 900 * k);
       view.x = (W / 2 - x) / k; view.y = (H / 2 - y) / k;
     }
+    /* 題目旁的桃消豹：剩下的位置太小就不放 */
+    const asker = panel.querySelector('.asker');
+    if (asker) { asker.classList.remove('off'); asker.classList.toggle('off', asker.clientHeight < 110); }
     stage.style.setProperty('--covered', H - bottom + 'px');
     sceneEl.style.transform = `translate(${x}px,${y}px) scale(${k})`;
   }
@@ -134,7 +138,7 @@
   }
 
   function paintDots(now, total) {
-    $('dots').innerHTML = Array.from({ length: total }, (_, i) => `<b class="${i < now ? 'past' : i === now ? 'now' : ''}"></b>`).join('');
+    $('dots').innerHTML = (now >= 0 && now < total ? `<em>Q.0${now + 1}</em>` : '') + Array.from({ length: total }, (_, i) => `<b class="${i < now ? 'past' : i === now ? 'now' : ''}"></b>`).join('');
   }
 
   function start(id) {
@@ -165,7 +169,7 @@
     } else {
       panel.className = 'choose';
       panel.innerHTML = `<p class="say">${zh(phone ? st.say.slice(cut) : st.say)}</p><div class="opts">${run.order.map((o, n) =>
-        `<button type="button" class="opt" data-o="${o}" ${run.tried.has(o) ? 'disabled' : ''}><b>${n + 1}</b><span>${zh(st.options[o].t)}</span></button>`).join('')}</div>`;
+        `<button type="button" class="opt" data-o="${o}" ${run.tried.has(o) ? 'disabled' : ''}><b>${'ABC'[n]}</b><span>${zh(st.options[o].t)}</span></button>`).join('')}</div>${phone ? '' : '<img class="asker" src="img/leo-ask.svg" alt="">'}`;
     }
     near = run.choosing && phone; paintSpots(); place();
   }
@@ -173,7 +177,7 @@
   function talk(opt) {
     redraw = () => talk(opt); near = false; stage.classList.add('talking');
     panel.className = 'talk';
-    panel.innerHTML = `<p class="who">${zh('消防員說')}</p><p class="say">${zh(opt.no)}</p><button type="button" class="go">${zh('倒帶，再選一次')}</button>`;
+    panel.innerHTML = `<p class="who">${zh('桃消豹說')}</p><p class="say">${zh(opt.no)}</p><button type="button" class="go">${zh('倒帶，再選一次')}</button>`;
     const go = panel.querySelector('.go'); go.focus({ preventScroll: true });
     go.onclick = () => { run.looked = true; ask(); };
     place();
@@ -185,8 +189,9 @@
     choose(STEPS[run.sc.steps[run.i]].options.findIndex(p => p.spot === g.dataset.spot));
   });
   addEventListener('keydown', e => {
-    if (e.repeat || !/^[1-3]$/.test(e.key) || screen.className || dialog.open) return;
-    const b = panel.querySelectorAll('.opt')[e.key - 1]; if (b && !b.disabled) b.click();
+    const n = '123abc'.indexOf(e.key.toLowerCase()) % 3;
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.key.length > 1 || n < 0 || screen.className || dialog.open) return;
+    const b = panel.querySelectorAll('.opt')[n]; if (b && !b.disabled) b.click();
   });
 
   async function choose(o) {
@@ -267,17 +272,19 @@
 
   function home() {
     token++; busy = false; run = null; redraw = null; stage.classList.remove('rewinding');
-    panel.className = ''; panel.innerHTML = ''; paintDots(0, 0); show('bedroom');
-    openScreen('home', `<div class="sheet"><h1><span>${zh('失火了，')}</span><span>${zh('怎麼辦？')}</span></h1><p class="lead">${zh('每一局的情況都不一樣。看清楚，再決定要怎麼做。')}</p>
+    panel.className = ''; panel.innerHTML = ''; paintDots(0, 0); show('home');
+    openScreen('home', `<h1 class="logo" aria-label="失火了，怎麼辦？">${TITLE}</h1><div class="sheet"><p class="lead">${zh('先看清楚，再決定要怎麼做。')}</p>
       <button type="button" class="go" id="play">${zh('開始')}</button>
       <details class="coach"><summary>講師指定情境</summary><div class="nums">${SCENARIOS.map(s => `<button type="button" class="plain" data-s="${s.id}">情境 ${s.id}<small>${s.name}</small></button>`).join('')}</div>
-      <label><input type="checkbox" id="names"> 顯示情境名稱（會透露答案）</label></details></div>`);
+      <label><input type="checkbox" id="names"> 顯示情境名稱（會透露答案）</label></details>
+      <p class="credit">桃消豹圖像：桃園市政府消防局，依政府資料開放授權條款第 1 版使用，已移除局徽。本遊戲不是消防局官方製作。</p></div>`);
     $('play').onclick = () => start();
     screen.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => start(+b.dataset.s); });
     near = true; place(); watch.observe(screen.querySelector('.sheet'));
     $('names').onchange = e => screen.classList.toggle('named', e.target.checked);
   }
 
-  $('talker').innerHTML = FIGHTER;
+  $('talker').innerHTML = '<img src="img/leo-wrong.svg" alt="">';
+  ['leo-ask', 'leo-right'].forEach(n => { new Image().src = `img/${n}.svg`; }); /* 先載入，換畫面時不會閃一下 */
   paintSound(); paintZhuyin(); applyMode(); home();
 })();
