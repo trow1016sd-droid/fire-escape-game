@@ -35,7 +35,7 @@
   try { zhuyin = localStorage.getItem('zhuyin') !== 'off'; } catch (e) { /* 不能儲存時就用預設 */ }
   function paintZhuyin() {
     document.documentElement.classList.toggle('zhu', zhuyin);
-    zhuyinBtn.textContent = zhuyin ? '注音：開' : '注音：關'; zhuyinBtn.setAttribute('aria-pressed', String(zhuyin));
+    zhuyinBtn.textContent = zhuyin ? '注音：開' : '注音：關'; zhuyinBtn.setAttribute('aria-pressed', String(zhuyin)); fit();
   }
   zhuyinBtn.onclick = () => {
     zhuyin = !zhuyin; paintZhuyin();
@@ -67,15 +67,31 @@
     if (H <= 520 || (W <= 1400 && (W / H <= 1.6 || matchMedia('(pointer: coarse)').matches))) return 'side';
     return 'wide';
   }
-  let mode = '', redraw = null;
+  let mode = '', low = false, redraw = null;
   function applyMode() {
     const next = layoutMode(), root = document.documentElement;
-    root.classList.toggle('low', next === 'side' && innerHeight <= 520);
-    if (next === mode) return;
-    mode = root.dataset.mode = next; closeMenu();
+    const flat = next === 'side' && innerHeight <= 520;
+    if (next === mode && flat === low) { fit(); return; }
+    low = flat; root.classList.toggle('low', low);
+    mode = root.dataset.mode = next; closeMenu(); fit();
     if (redraw && !busy) redraw();
   }
   addEventListener('resize', applyMode);
+
+  /* 一頁放得下：文字或按鈕超出畫面時，把字級一點一點縮小，直到不用捲動 */
+  function fit() {
+    const root = document.documentElement, boxes = [panel, screen, ...screen.querySelectorAll('.leaf')];
+    for (let k = 1; k >= .6; k -= .04) {
+      root.style.setProperty('--k', k.toFixed(2));
+      if (!boxes.some(b => b.scrollHeight > b.clientHeight + 1)) break;
+    }
+  }
+  /* 點開「為什麼」或講師選單以後，內容變多，要重新量一次 */
+  screen.addEventListener('toggle', e => {
+    if (e.target.open && e.target.closest('ol')) screen.querySelectorAll('ol details[open]').forEach(d => { if (d !== e.target) d.open = false; });
+    if (e.target.className === 'coach') screen.classList.toggle('picking', e.target.open);
+    fit();
+  }, true);
 
   /* 場景：直式畫面把整個範圍放進沒有被文字擋住的地方；橫式畫面填滿，太寬時可以拖曳 */
   let scene = { name: 'home', tall: null }, near = false;
@@ -171,7 +187,7 @@
       panel.innerHTML = `<p class="say">${zh(phone ? st.say.slice(cut) : st.say)}</p><div class="opts">${run.order.map((o, n) =>
         `<button type="button" class="opt" data-o="${o}" ${run.tried.has(o) ? 'disabled' : ''}><b>${'ABC'[n]}</b><span>${zh(st.options[o].t)}</span></button>`).join('')}</div>${phone ? '' : '<img class="asker" src="img/leo-ask.svg" alt="">'}`;
     }
-    near = run.choosing && phone; paintSpots(); place();
+    near = run.choosing && phone; paintSpots(); fit(); place();
   }
 
   function talk(opt) {
@@ -180,7 +196,7 @@
     panel.innerHTML = `<p class="who">${zh('桃消豹說')}</p><p class="say">${zh(opt.no)}</p><button type="button" class="go">${zh('倒帶，再選一次')}</button>`;
     const go = panel.querySelector('.go'); go.focus({ preventScroll: true });
     go.onclick = () => { run.looked = true; ask(); };
-    place();
+    fit(); place();
   }
 
   panel.addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !b.disabled) choose(+b.dataset.o); });
@@ -217,26 +233,26 @@
     const end = ENDINGS[run.sc.end];
     redraw = null; run.choosing = false; show(end.scene); paintDots(run.sc.steps.length, run.sc.steps.length); panel.className = 'end';
     panel.innerHTML = `<p class="title">${zh(end.title)}</p><p class="say">${zh(end.say)}</p><button type="button" class="go">${zh('看這一局的判斷路線')}</button>`;
-    panel.querySelector('.go').onclick = recap; place();
+    panel.querySelector('.go').onclick = recap; fit(); place();
   }
 
-  function openScreen(cls, html) { screen.className = cls; screen.innerHTML = html; document.documentElement.dataset.screen = cls; restartBtn.hidden = cls === 'home'; closeMenu(); screen.scrollTop = 0; $('game').inert = true; }
+  function openScreen(cls, html) { screen.className = cls; screen.innerHTML = html; document.documentElement.dataset.screen = cls; restartBtn.hidden = cls === 'home'; closeMenu(); screen.scrollTop = 0; $('game').inert = true; fit(); }
 
   function recap() {
     redraw = recap;
     const steps = run.sc.steps.map(k => STEPS[k]), first = run.misses.filter(m => !m).length;
     const title = zh('你的判斷路線'), lead = zh(`你完成了 ${steps.length} 個判斷${first ? `，有 ${first} 個一次就選對` : ''}。先說說看為什麼，再點開對答案。`);
-    if (mode === 'phone') return recapCards(steps, title, lead);
+    if (mode === 'phone' || low) return recapCards(steps, title, lead);
     openScreen('recap', `<div class="sheet"><h1>${title}</h1><p class="lead">${lead}</p>
       <ol>${steps.map(st => `<li><details><summary><span>${zh(st.label)}</span><i>${zh('為什麼？')}</i></summary><p>${zh(st.why)}</p></details></li>`).join('')}</ol>
       <div class="acts"><button type="button" class="go" id="next">${zh('最後一題：比一比')}</button><button type="button" class="plain" id="home">${zh('回到開始')}</button></div></div>`);
     $('next').onclick = compare; $('home').onclick = home;
   }
 
-  /* 手機的判斷路線：一次看一張，可以左右滑 */
+  /* 手機（直拿和橫拿）的判斷路線：一次看一張，可以左右滑 */
   function recapCards(steps, title, lead) {
     openScreen('recap', `<div class="track" tabindex="0">
-      <section class="leaf"><div class="sheet"><h1>${title}</h1><p class="lead">${lead}</p></div></section>
+      <section class="leaf intro"><div class="sheet"><h1>${title}</h1><p class="lead">${lead}</p></div></section>
       ${steps.map((st, i) => `<section class="leaf"><div class="sheet"><div class="pic">${drawScene(st.scene).svg}</div><p class="say">${i + 1}. ${zh(st.label)}</p>
         <details><summary>${zh('為什麼？')}</summary><p>${zh(st.why)}</p></details></div></section>`).join('')}</div>
       <div class="acts"><button type="button" class="plain" id="prev">${zh('上一張')}</button><button type="button" class="go" id="next"></button></div>`);
@@ -256,7 +272,7 @@
 
   function compare() {
     redraw = null;
-    const p = PAIRS[run.sc.pair], phone = mode === 'phone';
+    const p = PAIRS[run.sc.pair], phone = mode === 'phone' || low;
     const card = c => `<button type="button" class="card" aria-expanded="false"><span class="pic">${drawScene(c.scene).svg}</span><strong>${zh(c.t)}</strong><span class="do${c.bad ? ' bad' : ''}" hidden>${zh(c.do)}</span><span class="tip">${zh('點一下看做法')}</span></button>`;
     openScreen('compare', `<div class="sheet">${phone ? '' : `<h1>${zh('比一比')}</h1>`}<p class="lead">${zh(phone ? p.ask : p.ask + '先說說看，再點圖片。')}</p><div class="pair">${card(p.a)}${card(p.b)}</div>
       <p class="key" aria-live="polite"></p><div class="acts"><button type="button" class="go" id="again">${zh(phone ? '再玩一次' : '再玩一次，換個情況')}</button><button type="button" class="plain" id="home">${zh('回到開始')}</button></div></div>`);
@@ -264,7 +280,7 @@
     cards.forEach(b => { b.onclick = () => {
       b.setAttribute('aria-expanded', 'true'); b.querySelector('.do').hidden = false; b.querySelector('.tip').hidden = true;
       if (cards.every(c => c.getAttribute('aria-expanded') === 'true')) {
-        screen.querySelector('.key').innerHTML = zh('不一樣的地方：' + p.key); screen.classList.add('done');
+        screen.querySelector('.key').innerHTML = zh('不一樣的地方：' + p.key); screen.classList.add('done'); fit();
       }
     }; });
     $('again').onclick = () => start(); $('home').onclick = home;
@@ -281,7 +297,7 @@
     $('play').onclick = () => start();
     screen.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => start(+b.dataset.s); });
     near = true; place(); watch.observe(screen.querySelector('.sheet'));
-    $('names').onchange = e => screen.classList.toggle('named', e.target.checked);
+    $('names').onchange = e => { screen.classList.toggle('named', e.target.checked); fit(); };
   }
 
   $('talker').innerHTML = '<img src="img/leo-wrong.svg" alt="">';
