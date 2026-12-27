@@ -83,7 +83,7 @@
     const root = document.documentElement, boxes = [panel, screen, ...screen.querySelectorAll('.leaf')];
     for (let k = 1; k >= .6; k -= .04) {
       root.style.setProperty('--k', k.toFixed(2));
-      if (!boxes.some(b => b.scrollHeight > b.clientHeight + 1)) break;
+      if (!boxes.some(b => b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1)) break;
     }
   }
   /* 點開「為什麼」或講師選單以後，內容變多，要重新量一次 */
@@ -249,9 +249,9 @@
     $('next').onclick = compare; $('home').onclick = home;
   }
 
-  /* 手機（直拿和橫拿）的判斷路線：一次看一張，可以左右滑 */
+  /* 手機（直拿和橫拿）的判斷路線：一次看一張，用按鈕換頁，不能滑動 */
   function recapCards(steps, title, lead) {
-    openScreen('recap', `<div class="track" tabindex="0">
+    openScreen('recap', `<div class="track">
       <section class="leaf intro"><div class="sheet"><h1>${title}</h1><p class="lead">${lead}</p></div></section>
       ${steps.map((st, i) => `<section class="leaf"><div class="sheet"><div class="pic">${drawScene(st.scene).svg}</div><p class="say">${i + 1}. ${zh(st.label)}</p>
         <details><summary>${zh('為什麼？')}</summary><p>${zh(st.why)}</p></details></div></section>`).join('')}</div>

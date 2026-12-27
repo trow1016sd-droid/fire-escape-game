@@ -74,13 +74,14 @@ const splitSound = s => {
   return { marks, tone: TONES[[...s].find(c => TONES[c])] || 1 };
 };
 
-/* 注音放在 CSS 的虛擬元素，所以複製文字或報讀時只會有國字 */
+/* 注音放在 CSS 的虛擬元素，所以複製文字或報讀時只會有國字。
+ * iPhone 的瀏覽器不會自動在兩個注音字之間換行，要用 <wbr> 標出可以換行的地方；標點不放在行首。 */
 function zh(text) {
-  const sounds = soundsOf(text);
-  return [...text].map((c, i) => {
+  const sounds = soundsOf(text), chars = [...text];
+  return chars.map((c, i) => {
     if (!sounds[i]) return c;
     const { marks, tone } = splitSound(sounds[i]);
-    return `<span class="z t${tone}" style="--n:${marks.length}" data-z="${marks.join('&#10;')}">${c}</span>`;
+    return `<span class="z t${tone}" style="--n:${marks.length}" data-z="${marks.join('&#10;')}">${c}</span>${sounds[i + 1] ? '<wbr>' : ''}`;
   }).join('');
 }
 
